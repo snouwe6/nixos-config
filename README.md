@@ -6,7 +6,7 @@ NixOS flake for an HP Elite x360 830 G9 (Intel Iris Xe), running from an externa
 |---|---|
 | Niri | [iNiR](https://github.com/snowarch/iNiR) |
 | Umbriel | [Noctalia](https://github.com/noctalia-dev/noctalia) |
-| Hyprland (UWSM) | Noctalia |
+| Hyprland (UWSM) | none yet: bare base for our own dots |
 
 ## Layout
 
@@ -17,7 +17,8 @@ modules/system/           boot (Limine, CachyOS kernel, Plymouth), nix, hardware
 modules/desktop/          compositors, sddm, iNiR
 modules/packages.nix      system packages
 home/                     Home Manager (per-user dotfiles)
-configs/                  Hyprland and Niri configs, served from /etc/xdg
+configs/                  fallback Niri config, served from /etc/xdg
+home/configs/             live-linked dotfiles: Hyprland (Lua), Niri + iNiR, Umbriel
 ```
 
 ## Notes

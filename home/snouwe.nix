@@ -16,6 +16,9 @@ in
   # iNiR's own settings (~/.config/inir) stay local: they hold a hotspot password and API keys.
   xdg.configFile."niri".source = link "niri";
 
+  # Hyprland: bare Lua base for our own dots (0.57+ reads Lua only).
+  xdg.configFile."hypr/hyprland.lua".source = link "hypr/hyprland.lua";
+
   programs.git = {
     enable = true;
     settings.user = {

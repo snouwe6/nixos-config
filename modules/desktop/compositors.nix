@@ -1,4 +1,4 @@
-# Hyprland (UWSM) + Niri, themed SDDM, docs-backed mac-like keybinds.
+# Compositors (Hyprland via UWSM, Niri, Umbriel), sddm login, and the tools they share.
 { pkgs, ... }:
 
 {
@@ -17,8 +17,7 @@
     theme = "catppuccin-mocha-mauve";
   };
 
-  # Clean, system-level WM configs (XDG_CONFIG_DIRS = /etc/xdg).
-  environment.etc."xdg/hypr/hyprland.conf".source = ../../configs/hypr/hyprland.conf;
+  # Fallback Niri config for users without their own (snouwe's comes from home/configs/niri).
   environment.etc."xdg/niri/config.kdl".source = ../../configs/niri/config.kdl;
 
   environment.systemPackages = [
