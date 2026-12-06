@@ -10,12 +10,10 @@
 
   environment.shellAliases = {
     # Rebuild / system actions (piped through nix-output-monitor).
-    "amen-rebuild" = "sudo -v && sudo nixos-rebuild switch --flake /etc/nixos#black-snow |& nom";
     "amen-test" = "sudo -v && sudo nixos-rebuild test --flake /etc/nixos#black-snow |& nom";
     "amen-boot" = "sudo -v && sudo nixos-rebuild boot --flake /etc/nixos#black-snow |& nom";
     "amen-build" = "nom build /etc/nixos#nixosConfigurations.black-snow.config.system.build.toplevel";
     "amen-upgrade" = "sudo -v && sudo nixos-rebuild switch --upgrade --flake /etc/nixos#black-snow |& nom";
-    "amen-flake-update" = "cd /etc/nixos && nix flake update && sudo -v && sudo nixos-rebuild switch --flake /etc/nixos#black-snow |& nom";
     "amen-rollback" = "sudo -v && sudo nixos-rebuild switch --rollback";
     "amen-generations" = "nixos-rebuild list-generations";
     "amen-gc" = "sudo nix-collect-garbage -d";

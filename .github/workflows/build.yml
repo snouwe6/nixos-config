@@ -9,6 +9,13 @@ on:
   schedule:
     - cron: "0 3 * * 1" # Mondays: build with updated inputs to warm the cache
 
+concurrency:
+  group: build
+  cancel-in-progress: false # queue, never throw away a half-warmed cache build
+
+permissions:
+  contents: write # scheduled runs commit flake.lock after a good build
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -36,3 +43,12 @@ jobs:
 
       - name: Build
         run: nix build .#nixosConfigurations.black-snow.config.system.build.toplevel --print-build-logs
+
+      - name: Commit updated flake.lock (scheduled runs, only after a good build)
+        if: github.event_name == 'schedule'
+        run: |
+          git diff --quiet flake.lock && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "flake.lock: weekly update (built and cached)" flake.lock
+          git push

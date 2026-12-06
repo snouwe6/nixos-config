@@ -7,6 +7,7 @@
     ./locale.nix
     ./maintenance.nix
     ./nix.nix
+    ./rebuild.nix
     ./shell.nix
     ./users.nix
   ];
