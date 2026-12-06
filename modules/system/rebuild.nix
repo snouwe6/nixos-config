@@ -7,7 +7,9 @@ let
     cd /etc/nixos
     sudo -v # ask for the password before nom takes the screen
     git add -A # flakes only see files git knows about
-    sudo nixos-rebuild switch --flake /etc/nixos#black-snow |& ${pkgs.nix-output-monitor}/bin/nom
+    # nh: build with nom output, show the package diff, then switch; CPU in performance mode while it runs.
+    ${pkgs.power-profiles-daemon}/bin/powerprofilesctl launch -p performance -r "amen-rebuild" -- \
+      ${pkgs.nh}/bin/nh os switch /etc/nixos -H black-snow
     if git diff --cached --quiet; then
       echo "amen: nothing to commit"
     else
@@ -29,5 +31,6 @@ let
   '';
 in
 {
+  programs.nh.enable = true; # also gives plain `nh os switch`, `nh search`
   environment.systemPackages = [ rebuild flakeUpdate ];
 }

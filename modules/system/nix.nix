@@ -21,5 +21,8 @@
     ];
     # Low parallelism: the live installer keeps /nix/store in RAM (tmpfs).
     auto-optimise-store = true;
+    # Big downloads: a larger buffer avoids "download buffer is full" stalls; more parallel fetches.
+    download-buffer-size = 524288000; # 500 MiB
+    http-connections = 64;
   };
 }
