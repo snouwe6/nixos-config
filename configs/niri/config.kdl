@@ -1,0 +1,38 @@
+// Niri config for black-snow — mac-like Super shortcuts.
+// Docs: https://niri-wm.github.io/niri/
+
+input {
+    keyboard {
+        xkb { layout "us"; }
+    }
+}
+
+// Start the Noctalia desktop shell.
+spawn-at-startup "systemctl" "--user" "import-environment" "XCURSOR_THEME" "XCURSOR_SIZE"
+spawn-at-startup "noctalia"
+
+binds {
+    Mod+T { spawn "alacritty"; }
+    Mod+Return { spawn "alacritty"; }
+    Mod+Space { spawn "vicinae"; }
+    Mod+D { spawn "vicinae"; }
+    Mod+B { spawn "zen-beta"; }
+    Mod+E { spawn "alacritty" "-e" "yazi"; }
+    Mod+Q { close-window; }
+    Mod+Shift+Q { quit; }
+    Mod+L { spawn "hyprlock"; }
+    Mod+F { fullscreen-window; }
+    Alt+Tab { spawn "vicinae"; }
+}
+
+// LG on the left at 75 Hz, laptop right (HiDPI 4/3).
+output "eDP-1" {
+    mode "1920x1200@59.989"
+    scale 1.333333
+    position x=1920 y=0
+}
+output "HDMI-A-1" {
+    mode "1920x1080@74.973"
+    scale 1
+    position x=0 y=0
+}
