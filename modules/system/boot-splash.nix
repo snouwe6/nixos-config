@@ -1,12 +1,12 @@
-# Silent boot: Limine menu, then only the Plymouth splash (hexagon_dots) until the login screen.
+# Silent boot: Limine menu, then only the Plymouth splash (glitch) until the login screen.
 { pkgs, ... }:
 
 {
   boot.plymouth = {
     enable = true;
-    theme = "hexagon_dots";
+    theme = "glitch";
     themePackages = [
-      (pkgs.adi1090x-plymouth-themes.override { selected_themes = [ "hexagon_dots" ]; })
+      (pkgs.adi1090x-plymouth-themes.override { selected_themes = [ "glitch" ]; })
     ];
   };
 
