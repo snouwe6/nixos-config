@@ -24,16 +24,35 @@
     };
   };
 
-  outputs = { nixpkgs, nixpkgs-stable, cachyos-kernel, zen-browser, home-manager, luciole, inir, ytm-rs, ... }: {
-    nixosConfigurations.black-snow = nixpkgs.lib.nixosSystem {
-      system = "x86_64-linux";
-      specialArgs = { inherit cachyos-kernel zen-browser nixpkgs-stable ytm-rs; };
-      modules = [
-        ./hosts/black-snow
-        home-manager.nixosModules.home-manager
-        luciole.nixosModules.default
-        inir.nixosModules.default
-      ];
+  outputs =
+    {
+      nixpkgs,
+      nixpkgs-stable,
+      cachyos-kernel,
+      zen-browser,
+      home-manager,
+      luciole,
+      inir,
+      ytm-rs,
+      ...
+    }:
+    {
+      nixosConfigurations.black-snow = nixpkgs.lib.nixosSystem {
+        system = "x86_64-linux";
+        specialArgs = {
+          inherit
+            cachyos-kernel
+            zen-browser
+            nixpkgs-stable
+            ytm-rs
+            ;
+        };
+        modules = [
+          ./hosts/black-snow
+          home-manager.nixosModules.home-manager
+          luciole.nixosModules.default
+          inir.nixosModules.default
+        ];
+      };
     };
-  };
 }

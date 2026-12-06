@@ -1,12 +1,12 @@
 # Cleanup and housekeeping that run by themselves.
-{ ... }:
+_:
 
 {
-  # Weekly store garbage collection; keep two weeks of rollbacks.
-  nix.gc = {
-    automatic = true;
+  # Weekly: delete old systems but always keep the 5 newest (and anything from the last 3 days).
+  programs.nh.clean = {
+    enable = true;
     dates = "weekly";
-    options = "--delete-older-than 14d";
+    extraArgs = "--keep 5 --keep-since 3d";
   };
   nix.optimise.automatic = true;
 

@@ -39,5 +39,8 @@ let
 in
 {
   programs.nh.enable = true; # also gives plain `nh os switch`, `nh search`
-  environment.systemPackages = [ rebuild flakeUpdate ];
+  environment.systemPackages = [
+    rebuild
+    flakeUpdate
+  ];
 }

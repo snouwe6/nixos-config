@@ -1,4 +1,4 @@
-# snouwe (sudo via wheel) and an AI-agent account: own password, SSH key login on localhost, NOPASSWD sudo.
+# Users: snouwe (sudo with password) and agent (NOPASSWD sudo, used by Claude over a localhost SSH key).
 { pkgs, ... }:
 
 {
@@ -6,36 +6,50 @@
     isNormalUser = true;
     description = "snouwe";
     shell = pkgs.zsh;
-    extraGroups = [ "wheel" "networkmanager" "audio" "video" ];
+    extraGroups = [
+      "wheel"
+      "networkmanager"
+      "audio"
+      "video"
+    ];
   };
   security.sudo.wheelNeedsPassword = true;
 
-  # Effectively a second root account (NOPASSWD sudo): keep its password strong.
-  # Only safe on a trusted, physically secure machine.
- # Claude in snouwe's session reaches the agent account by key, like the VMs.
-  users.users.agent.openssh.authorizedKeys.keys = [
-    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKrEytxRyOT1uw6BiYH3OhcfDxMS+2KNRZdCY4V0dwZR claude->agent@localhost"
+  # agent is effectively a second root account: its password is set by hand (sudo passwd agent),
+  # never stored here, and kept strong. Claude logs in only with the key below.
+  users.users.agent = {
+    isNormalUser = true;
+    description = "AI agent";
+    shell = pkgs.zsh;
+    openssh.authorizedKeys.keys = [
+      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKrEytxRyOT1uw6BiYH3OhcfDxMS+2KNRZdCY4V0dwZR claude->agent@localhost"
+    ];
+  };
+  security.sudo.extraRules = [
+    {
+      users = [ "agent" ];
+      commands = [
+        {
+          command = "ALL";
+          options = [ "NOPASSWD" ];
+        }
+      ];
+    }
   ];
+
+  # SSH only on localhost and only with keys: nothing on the network can log in.
   services.openssh = {
     enable = true;
-    listenAddresses = [ { addr = "127.0.0.1"; port = 22; } ];  # localhost only
+    listenAddresses = [
+      {
+        addr = "127.0.0.1";
+        port = 22;
+      }
+    ];
     settings = {
       PasswordAuthentication = false;
       KbdInteractiveAuthentication = false;
       PermitRootLogin = "no";
     };
-  }; 
- 
- users.users.agent = {
-    isNormalUser = true;
-    description = "AI agent";
-    shell = pkgs.zsh;
-    # Password set by hand (sudo passwd agent), never stored in this repo. Claude logs in by SSH key only.
   };
-  security.sudo.extraRules = [
-    {
-      users = [ "agent" ];
-      commands = [ { command = "ALL"; options = [ "NOPASSWD" ]; } ];
-    }
-  ];
 }

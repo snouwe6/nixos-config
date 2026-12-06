@@ -40,5 +40,9 @@
   security.polkit.enable = true;
   services.gnome.gnome-keyring.enable = true;
   security.pam.services.swaylock = { };
-  environment.sessionVariables.NIXOS_OZONE_WL = "1";
+  security.pam.services.hyprlock = { }; # without it hyprlock rejects every password
+  environment.sessionVariables = {
+    NIXOS_OZONE_WL = "1"; # Electron/Chromium apps: native Wayland
+    YTM_WAYLAND = "1"; # ytm-rs: stay on Wayland even with "Close to tray" on (it would switch to XWayland)
+  };
 }

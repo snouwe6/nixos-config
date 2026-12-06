@@ -1,6 +1,6 @@
 # snouwe's home. Configs that apps edit themselves are linked straight to this repo (out-of-store),
 # so changes apply live and show up in git; everything else is plain Home Manager.
-{ config, ... }:
+{ config, pkgs, ... }:
 
 let
   repo = "/etc/nixos/home/configs";
@@ -18,6 +18,24 @@ in
 
   # Hyprland: bare Lua base for our own dots (0.57+ reads Lua only).
   xdg.configFile."hypr/hyprland.lua".source = link "hypr/hyprland.lua";
+
+  # iNiR has its own Bluetooth and network panels: stop the tray applets its package pulls in (~170 MB).
+  xdg.configFile."autostart/blueman.desktop".text = "[Desktop Entry]\nHidden=true\n";
+  xdg.configFile."autostart/nm-applet.desktop".text = "[Desktop Entry]\nHidden=true\n";
+
+  # One cursor everywhere: GTK, X11 apps, Hyprland (hyprcursor) and the env vars Niri/Umbriel pass on.
+  home.pointerCursor = {
+    package = pkgs.bibata-cursors;
+    name = "Bibata-Modern-Classic";
+    size = 24;
+    gtk.enable = true;
+    x11.enable = true;
+    hyprcursor.enable = true;
+  };
+  dconf.settings."org/gnome/desktop/interface" = {
+    cursor-theme = "Bibata-Modern-Classic"; # GTK4/libadwaita apps read the cursor from here
+    cursor-size = 24;
+  };
 
   programs.git = {
     enable = true;

@@ -1,5 +1,11 @@
 # AI agents, build tools, launcher, browser, and a tidy terminal toolset.
-{ pkgs, zen-browser, nixpkgs-stable, ytm-rs, ... }:
+{
+  pkgs,
+  zen-browser,
+  nixpkgs-stable,
+  ytm-rs,
+  ...
+}:
 
 {
   environment.systemPackages = with pkgs; [

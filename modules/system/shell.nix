@@ -13,11 +13,9 @@
     "amen-test" = "sudo -v && sudo nixos-rebuild test --flake /etc/nixos#black-snow |& nom";
     "amen-boot" = "sudo -v && sudo nixos-rebuild boot --flake /etc/nixos#black-snow |& nom";
     "amen-build" = "nom build /etc/nixos#nixosConfigurations.black-snow.config.system.build.toplevel";
-    "amen-upgrade" = "sudo -v && sudo nixos-rebuild switch --upgrade --flake /etc/nixos#black-snow |& nom";
     "amen-rollback" = "sudo -v && sudo nixos-rebuild switch --rollback";
     "amen-generations" = "nixos-rebuild list-generations";
-    "amen-gc" = "sudo nix-collect-garbage -d";
-    "amen-clean" = "sudo nix-collect-garbage -d && sudo nix-store --optimise";
+    "amen-gc" = "nh clean all --keep 5"; # same rule as the weekly cleanup
     "amen-version" = "nixos-version";
     "amen-store" = "nix path-info -r /run/current-system";
     "amen-launch" = "vicinae";

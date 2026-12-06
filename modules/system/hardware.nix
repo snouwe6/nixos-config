@@ -21,11 +21,8 @@
     priority = 32767;
   };
 
-  powerManagement = {
-    enable = true;
-    cpuFreqGovernor = "powersave";
-  };
-  # Noctalia shell integration (per its NixOS docs).
+  powerManagement.enable = true; # intel_pstate + power-profiles-daemon pick the CPU policy
+  # Bluetooth, battery and power profiles: the shells (iNiR, Noctalia) read these.
   hardware.bluetooth.enable = true;
   services.upower.enable = true;
   services.power-profiles-daemon.enable = true;
@@ -34,12 +31,8 @@
   # Housekeeping / disk hygiene.
   boot.tmp.cleanOnBoot = true;
 
-  # Nice, visible cursor.
-  environment.systemPackages = [ pkgs.bibata-cursors ];
   environment.variables = {
     LIBVA_DRIVER_NAME = "iHD"; # GPU video decode (wallpapers, browser) via intel-media-driver
-    XCURSOR_THEME = "Bibata-Modern-Ice";
-    XCURSOR_SIZE = "24";
   };
 
 }
