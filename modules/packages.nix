@@ -6,11 +6,11 @@
     # AI agents (latest from nixpkgs-unstable)
     opencode
     claude-code
-    (nixpkgs-stable.legacyPackages.x86_64-linux.kilocode-cli)
+    nixpkgs-stable.legacyPackages.x86_64-linux.kilocode-cli
 
     # Launcher / browser / shell
     vicinae
-    (zen-browser.packages.x86_64-linux.default)
+    zen-browser.packages.x86_64-linux.default
     ytm-rs.packages.x86_64-linux.default # YouTube Music client
     noctalia
     scrcpy

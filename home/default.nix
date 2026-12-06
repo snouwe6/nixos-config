@@ -1,13 +1,11 @@
-# home-manager: per-user dotfiles (base for rice ports like iNiR). Start empty; add rices under home-manager.users.snouwe.
-{ ... }:
+# Home Manager, wired into the system build: one `amen-rebuild` updates system and home.
+_:
 
 {
   home-manager = {
     useGlobalPkgs = true;
     useUserPackages = true;
-    backupFileExtension = "hm-backup"; # never fail on existing files, move them aside
-    users.snouwe = {
-      home.stateVersion = "26.05";
-    };
+    backupFileExtension = "hm-backup"; # move existing files aside instead of failing
+    users.snouwe = import ./snouwe.nix;
   };
 }

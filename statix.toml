@@ -1,0 +1,3 @@
+# Dotted keys one per line read better in small modules; `{ ... }:` is the NixOS module convention.
+disabled = ["repeated_keys", "empty_pattern"]
+ignore = ["hosts/*/hardware-configuration.nix"]

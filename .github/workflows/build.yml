@@ -17,7 +17,20 @@ permissions:
   contents: write # scheduled runs commit flake.lock after a good build
 
 jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: cachix/install-nix-action@v31
+      - name: nix flake check
+        run: nix flake check --no-build
+      - name: statix (lint)
+        run: nix run nixpkgs#statix -- check .
+      - name: deadnix (unused code)
+        run: nix run nixpkgs#deadnix -- --fail --exclude hosts/black-snow/hardware-configuration.nix .
+
   build:
+    needs: lint
     runs-on: ubuntu-latest
     steps:
       - name: Free disk space
