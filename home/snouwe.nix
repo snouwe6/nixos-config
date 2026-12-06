@@ -12,6 +12,10 @@ in
   # Umbriel (with Noctalia autostart, monitor layout). Edit here or in ~/.config/umbriel: same file.
   xdg.configFile."umbriel/config.toml".source = link "umbriel/config.toml";
 
+  # Niri + iNiR session: monitors, binds, focus. Whole folder linked so iNiR's atomic rewrites stay in the repo.
+  # iNiR's own settings (~/.config/inir) stay local: they hold a hotspot password and API keys.
+  xdg.configFile."niri".source = link "niri";
+
   programs.git = {
     enable = true;
     settings.user = {
