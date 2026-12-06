@@ -7,7 +7,7 @@ on:
     branches: [main]
   workflow_dispatch:
   schedule:
-    - cron: "0 3 * * 1" # Mondays: build with updated inputs to warm the cache
+    - cron: "0 3 * * *" # daily: update inputs, build, cache, commit flake.lock if it built
 
 concurrency:
   group: build
@@ -63,5 +63,5 @@ jobs:
           git diff --quiet flake.lock && exit 0
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "flake.lock: weekly update (built and cached)" flake.lock
+          git commit -m "flake.lock: daily update (built and cached)" flake.lock
           git push

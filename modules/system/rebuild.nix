@@ -26,8 +26,15 @@ let
   flakeUpdate = pkgs.writeShellScriptBin "amen-flake-update" ''
     set -euo pipefail
     cd /etc/nixos
-    nix flake update
-    AMEN_MSG="flake update: $(date -I)" exec ${rebuild}/bin/amen-rebuild
+    if [ "''${1:-}" = "--now" ]; then
+      # Newest of everything right now: not built by CI yet, so slow apps compile here.
+      nix flake update
+      AMEN_MSG="flake update (local): $(date -I)" exec ${rebuild}/bin/amen-rebuild
+    fi
+    # Default: take the flake.lock CI already updated, built and cached, so everything downloads.
+    git pull -q --rebase --autostash
+    echo "amen: flake.lock from CI: $(git log -1 --format='%h %cr' -- flake.lock)"
+    exec ${rebuild}/bin/amen-rebuild
   '';
 in
 {
