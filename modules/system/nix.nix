@@ -1,14 +1,19 @@
-# Nix settings: flakes, unfree, binary caches (incl. CachyOS kernel).
-{ ... }:
+# Nix settings: flakes, an explicit unfree allow-list, binary caches (incl. CachyOS kernel).
+{ lib, ... }:
 
 {
-  nixpkgs.config.allowUnfree = true;
+  # Only these unfree packages may be installed; anything new fails evaluation instead of slipping in.
+  nixpkgs.config.allowUnfreePredicate =
+    pkg:
+    builtins.elem (lib.getName pkg) [
+      "claude-code"
+      "linux-firmware" # redistributable firmware blobs (wifi, GPU, sound)
+    ];
   nix.settings = {
     experimental-features = [
       "nix-command"
       "flakes"
     ];
-    accept-flake-config = true;
     substituters = [
       "https://cache.nixos.org"
       "https://nix-community.cachix.org"
@@ -24,6 +29,7 @@
     ];
     auto-optimise-store = true;
     # Big downloads: a larger buffer avoids "download buffer is full" stalls; more parallel fetches.
+    # Both are limits, not allocations: memory is only used while a download needs it.
     download-buffer-size = 524288000; # 500 MiB
     http-connections = 64;
   };
