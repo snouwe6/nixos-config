@@ -10,7 +10,6 @@
 
   environment.shellAliases = {
     # Rebuild / system actions (piped through nix-output-monitor).
-    "amen-boot" = "sudo -v && sudo nixos-rebuild boot --flake /etc/nixos#black-snow |& nom";
     "amen-build" = "nom build /etc/nixos#nixosConfigurations.black-snow.config.system.build.toplevel";
     "amen-flake-update" = "amen-update"; # old name
     "amen-gc" = "amen-clean"; # old name
@@ -18,7 +17,6 @@
     "amen-launch" = "vicinae";
     "amen-rollback" = "sudo -v && sudo nixos-rebuild switch --rollback";
     "amen-store" = "nix path-info -r /run/current-system";
-    "amen-test" = "sudo -v && sudo nixos-rebuild test --flake /etc/nixos#black-snow |& nom";
     "amen-version" = "nixos-version";
 
     # Config navigation / editing.

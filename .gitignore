@@ -1,0 +1,13 @@
+# Build outputs and local tooling
+/result
+/result-*
+.direnv/
+.devenv/
+
+# Editor leftovers
+*.swp
+*~
+
+# Local secrets, never commit
+.env
+.env.*
