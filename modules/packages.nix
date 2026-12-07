@@ -37,6 +37,10 @@
     # Build visibility
     nix-output-monitor
 
+    # Nix tooling
+    nix-tree # why is X in the closure
+    nixd # language server for editing the config
+
     # Everyday tools
     curl
     gh
@@ -49,7 +53,7 @@
     wget
     zstd
 
-    # Terminal toolset
+    # Terminal toolset (starship comes from programs.starship)
     bat
     btop
     eza
@@ -60,7 +64,6 @@
     lazygit
     neovim
     ripgrep
-    starship
     tmux
     yazi
     zoxide

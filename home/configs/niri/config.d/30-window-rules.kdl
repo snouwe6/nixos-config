@@ -79,7 +79,9 @@ window-rule {
 }
 
 // ── Privacy: block password managers from screen capture ────────────────────
-// Uncomment the block below to hide these apps during screencasts.
+// Uncomment the block below to hide these apps during screencasts. (No password manager is
+// installed yet; turn this on together with the first one. It covers portal screencasts only,
+// not every third-party screenshot tool.)
 // /-window-rule {
 //     match app-id=r#"^org\.keepassxc\.KeePassXC$"#
 //     match app-id=r#"^org\.gnome\.World\.Secrets$"#
