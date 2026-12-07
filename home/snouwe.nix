@@ -21,6 +21,8 @@ in
 
   # Fastfetch: iNiR Material You themed greeting, edit here or in ~/.config/fastfetch.
   xdg.configFile."fastfetch/config.jsonc".source = link "fastfetch/config.jsonc";
+  # Wrapper re-tints the config from iNiR's generated palette on every run.
+  home.file.".local/bin/fastfetch".source = link "fastfetch/fastfetch";
 
   # iNiR has its own Bluetooth and network panels: stop the tray applets its package pulls in (~170 MB).
   xdg.configFile."autostart/blueman.desktop".text = "[Desktop Entry]\nHidden=true\n";

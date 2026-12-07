@@ -1,7 +1,8 @@
 {
   "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
 
-  // iNiR / Material You palette (generated from the wallpaper)
+  // Colors here are a fallback; ~/.local/bin/fastfetch re-tints them live
+  // from iNiR's generated palette (wallpaper changes need no rebuild).
   "logo": {
     "source": "nixos",
     "color": {
@@ -14,8 +15,8 @@
       "7": "#ffb0bf", // red
       "8": "#afadaf" // white
     },
-    "padding": { "left": 2, "right": 2 },
-    "position": "auto"
+    "padding": { "left": 2, "right": 1 },
+    "position": "left" // keep the info beside the logo even in narrow terminals
   },
 
   "display": {
@@ -35,7 +36,8 @@
   "modules": [
     {
       "type": "title",
-      "color": { "user": "#9e99ec", "at": "#4A4967", "host": "#88cff4" }
+      // keywords track the wrapper's live colors; bright_blue tracks iNiR's terminal palette
+      "color": { "user": "keys", "at": "separator", "host": "bright_blue" }
     },
     { "type": "separator", "string": "─", "times": 34, "outputColor": "#4A4967" },
 

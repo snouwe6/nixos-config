@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# fastfetch: re-tint the riced config with iNiR's live Material You palette.
+# iNiR writes ~/.local/state/quickshell/user/generated/colors.json on every
+# wallpaper change, so fastfetch follows the wallpaper without any rebuild.
+set -euo pipefail
+
+real=/run/current-system/sw/bin/fastfetch
+palette="${XDG_STATE_HOME:-$HOME/.local/state}/quickshell/user/generated/colors.json"
+
+if [[ ! -r "$palette" ]] || ! command -v jq >/dev/null 2>&1; then
+    exec "$real" "$@"
+fi
+
+# primary, terminal foreground, muted outline, then terminal palette slots
+line=$(jq -r '[.primary, .term15, .outline_variant,
+               .term7, .term9, .term10, .term11, .term12, .term13, .term14] | @tsv' "$palette" 2>/dev/null) || line=""
+[[ -n "$line" ]] || exec "$real" "$@"
+
+IFS=$'\t' read -r primary output separator term7 term9 term10 term11 term12 term13 term14 <<< "$line"
+
+exec "$real" \
+    --color-keys "$primary" \
+    --color-title "$primary" \
+    --color-output "$output" \
+    --color-separator "$separator" \
+    --logo-color-1 "$primary" \
+    --logo-color-2 "$term12" \
+    --logo-color-3 "$term14" \
+    --logo-color-4 "$term13" \
+    --logo-color-5 "$term10" \
+    --logo-color-6 "$term11" \
+    --logo-color-7 "$term9" \
+    --logo-color-8 "$term7" \
+    "$@"
