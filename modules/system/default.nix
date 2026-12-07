@@ -10,5 +10,6 @@
     ./rebuild.nix
     ./shell.nix
     ./users.nix
+    ./zsh.nix
   ];
 }
