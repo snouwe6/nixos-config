@@ -4,7 +4,7 @@ local mod = "SUPER"
 local terminal = "ghostty"
 local launcher = "fuzzel"
 local browser = "zen-beta"
-local files = "alacritty -e yazi"
+local files = "ghostty -e yazi"
 
 -- LG on the left at 75 Hz, laptop right at 4/3; anything else plugged in: auto.
 hl.monitor({ output = "HDMI-A-1", mode = "1920x1080@74.973", position = "0x0", scale = 1 })
@@ -54,3 +54,6 @@ hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO
 hl.bind("XF86AudioMute", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"), keys)
 hl.bind("XF86MonBrightnessUp", hl.dsp.exec_cmd("brightnessctl set 5%+"), keys)
 hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("brightnessctl set 5%-"), keys)
+
+-- lucent rice (quickshell): blur rules, autostart, keybinds. Remove this line to go back to the bare base.
+dofile(os.getenv("HOME") .. "/.config/quickshell/lucent/hypr-lucent.lua")

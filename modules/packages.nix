@@ -32,6 +32,7 @@
     cliphist # clipboard history
     sound-theme-freedesktop
     ghostty
+    zapzap
 
     # Build visibility
     nix-output-monitor
