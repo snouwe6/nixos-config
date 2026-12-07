@@ -56,4 +56,9 @@ hl.bind("XF86MonBrightnessUp", hl.dsp.exec_cmd("brightnessctl set 5%+"), keys)
 hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("brightnessctl set 5%-"), keys)
 
 -- lucent rice (quickshell): blur rules, autostart, keybinds. Remove this line to go back to the bare base.
-dofile(os.getenv("HOME") .. "/.config/quickshell/lucent/hypr-lucent.lua")
+local lucent = os.getenv("HOME") .. "/.config/quickshell/lucent/hypr-lucent.lua"
+local file = io.open(lucent, "r") -- machine-local rice: skip quietly where it is not installed
+if file then
+    file:close()
+    dofile(lucent)
+end

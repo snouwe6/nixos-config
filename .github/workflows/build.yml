@@ -1,11 +1,23 @@
 # Build black-snow on GitHub and push what had to be compiled to poop.cachix.org,
 # so the laptop downloads it instead of building.
+#
+# Trust boundaries:
+# - Everything is read-only by default; only the build job can write, and only the final
+#   commit step ever sees the token (checkout does not persist it), so code that runs during
+#   the build cannot push to the repo.
+# - Actions are pinned to commit hashes (dependabot keeps them current).
+# - There is no pull_request trigger: the Cachix write token is never exposed to outside code.
 name: build
 
 on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      update:
+        description: "Run the nightly path now: update inputs and pins, build, cache, commit"
+        type: boolean
+        default: false
   schedule:
     - cron: "0 3 * * *" # daily: update inputs, build, cache, commit flake.lock if it built
 
@@ -14,44 +26,82 @@ concurrency:
   cancel-in-progress: false # queue, never throw away a half-warmed cache build
 
 permissions:
-  contents: write # scheduled runs commit flake.lock after a good build
+  contents: read
 
 jobs:
   lint:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: cachix/install-nix-action@v31
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0 # secret scan reads the whole history
+          persist-credentials: false
+      - uses: cachix/install-nix-action@3dc140bfc76c49fbd4dd958429132e3746bcb086 # v31
+
       - name: nix flake check
         run: nix flake check --no-build
       - name: statix (lint)
         run: nix run nixpkgs#statix -- check .
       - name: deadnix (unused code)
         run: nix run nixpkgs#deadnix -- --fail --exclude hosts/black-snow/hardware-configuration.nix .
+      - name: nixfmt (formatting)
+        run: |
+          fail=0
+          for f in $(git ls-files '*.nix' | grep -v hardware-configuration); do
+            nix run nixpkgs#nixfmt -- --check "$f" || fail=1
+          done
+          exit $fail
+
+      - name: niri config
+        run: nix run nixpkgs#niri -- validate -c home/configs/niri/config.kdl
+      - name: Hyprland config (Lua)
+        run: |
+          out=$(HOME=/nonexistent XDG_RUNTIME_DIR=/tmp nix run nixpkgs#hyprland -- \
+            --verify-config -c home/configs/hypr/hyprland.lua 2>&1) || { echo "$out"; exit 1; }
+          echo "$out"
+          echo "$out" | grep -q "config ok"
+      - name: Umbriel (TOML) and fastfetch (JSONC) syntax
+        run: |
+          python3 - <<'PY'
+          import json, re, tomllib
+          tomllib.load(open("home/configs/umbriel/config.toml", "rb"))
+          text = open("home/configs/fastfetch/config.jsonc").read()
+          # drop // and /* */ comments, but never inside strings (the $schema URL has //)
+          pattern = re.compile(r'("(?:\\.|[^"\\])*")|//[^\n]*|/\*.*?\*/', re.S)
+          json.loads(pattern.sub(lambda m: m.group(1) or "", text))
+          print("toml and jsonc ok")
+          PY
+      - name: Secret scan (full history)
+        run: nix run nixpkgs#gitleaks -- git --no-banner --redact
 
   build:
     needs: lint
     runs-on: ubuntu-latest
+    permissions:
+      contents: write # used only by the commit step below
+    env:
+      NIGHTLY: ${{ github.event_name == 'schedule' || inputs.update }}
     steps:
       - name: Free disk space
         run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false # the build must not be able to read a write token
 
-      - uses: cachix/install-nix-action@v31
+      - uses: cachix/install-nix-action@3dc140bfc76c49fbd4dd958429132e3746bcb086 # v31
         with:
           extra_nix_config: |
-            accept-flake-config = true
             substituters = https://cache.nixos.org https://nix-community.cachix.org https://hyprland.cachix.org https://cache.lantian.pub/lantian
             trusted-public-keys = cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY= nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs= hyprland.cachix.org-1:a7pgxzMz7+chwVL3/pzj6jIBMioiJM7ypFP8PwtkuGc= lantian:WVGO7vsRMSEN+h7Lp7kv6SAmrkEXgUGbbXm7jMDjBuQ=
 
-      - uses: cachix/cachix-action@v16
+      - uses: cachix/cachix-action@3ba601ff5bbb07c7220846facfa2cd81eeee15a1 # v16
         with:
           name: poop
           authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
 
-      - name: Update inputs and hand-packaged binaries (scheduled runs only)
-        if: github.event_name == 'schedule'
+      - name: Update inputs and hand-packaged binaries (nightly path only)
+        if: env.NIGHTLY == 'true'
         run: |
           nix flake update
           scripts/update-pkgs.sh
@@ -59,11 +109,16 @@ jobs:
       - name: Build
         run: nix build .#nixosConfigurations.black-snow.config.system.build.toplevel --print-build-logs
 
-      - name: Commit the updates (scheduled runs, only after a good build)
-        if: github.event_name == 'schedule'
+      - name: Commit the updates (nightly path, only after a good build)
+        if: env.NIGHTLY == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           git diff --quiet flake.lock pkgs && exit 0
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "daily update: flake.lock and pkgs (built and cached)" flake.lock pkgs
-          git push
+          # main may have moved while the build ran: replay on top of it, then push with the token.
+          git fetch --quiet origin main
+          git rebase origin/main
+          git push "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:main
