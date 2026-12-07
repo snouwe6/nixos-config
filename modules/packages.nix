@@ -31,6 +31,7 @@
     wl-clipboard # wl-copy / wl-paste
     cliphist # clipboard history
     sound-theme-freedesktop
+    ghostty
 
     # Build visibility
     nix-output-monitor

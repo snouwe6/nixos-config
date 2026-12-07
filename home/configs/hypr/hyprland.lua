@@ -1,7 +1,7 @@
 -- Hyprland on black-snow: a deliberately bare base for our own dots.
 -- No shell, bar or theming here; build the rice on top. Docs: https://wiki.hypr.land
 local mod = "SUPER"
-local terminal = "alacritty"
+local terminal = "ghostty"
 local launcher = "fuzzel"
 local browser = "zen-beta"
 local files = "alacritty -e yazi"
