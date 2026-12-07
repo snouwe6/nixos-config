@@ -1,4 +1,4 @@
-# amen-rebuild / amen-flake-update: switch, and only if the switch worked, commit and push /etc/nixos.
+# amen-rebuild / amen-update / amen-clean: switch (then commit and push /etc/nixos), update, tidy up.
 { pkgs, ... }:
 
 let
@@ -23,24 +23,53 @@ let
       echo "amen: switched and committed, but push failed (offline?): run git push later" >&2
     fi
   '';
-  flakeUpdate = pkgs.writeShellScriptBin "amen-flake-update" ''
+  updatePkgs = pkgs.writeShellApplication {
+    name = "amen-update-pkgs";
+    runtimeInputs = with pkgs; [
+      coreutils
+      curl
+      gawk
+      gnused
+      nix
+    ];
+    # The script lives in the repo, so it can change without a rebuild.
+    text = ''exec bash /etc/nixos/scripts/update-pkgs.sh "$@"'';
+  };
+  update = pkgs.writeShellScriptBin "amen-update" ''
     set -euo pipefail
     cd /etc/nixos
     if [ "''${1:-}" = "--now" ]; then
       # Newest of everything right now: not built by CI yet, so slow apps compile here.
       nix flake update
-      AMEN_MSG="flake update (local): $(date -I)" exec ${rebuild}/bin/amen-rebuild
+      ${updatePkgs}/bin/amen-update-pkgs
+      AMEN_MSG="update (local): $(date -I)" exec ${rebuild}/bin/amen-rebuild
     fi
-    # Default: take the flake.lock CI already updated, built and cached, so everything downloads.
+    # Default: take the flake.lock and package bumps CI already built and cached.
     git pull -q --rebase --autostash
     echo "amen: flake.lock from CI: $(git log -1 --format='%h %cr' -- flake.lock)"
+    ${updatePkgs}/bin/amen-update-pkgs # no-op when CI already bumped them
     exec ${rebuild}/bin/amen-rebuild
+  '';
+  clean = pkgs.writeShellScriptBin "amen-clean" ''
+    set -euo pipefail
+    if [ "''${1:-}" = "--dry" ]; then
+      exec ${pkgs.nh}/bin/nh clean all --keep 5 --keep-since 3d --dry
+    fi
+    sudo -v
+    # Old generations and unreachable store paths (same rule as the weekly timer).
+    ${pkgs.nh}/bin/nh clean all --keep 5 --keep-since 3d
+    # /etc/nixos/result is a build link that pins an old system in the store.
+    rm -f /etc/nixos/result
+    sudo journalctl --vacuum-size=300M
+    echo "amen: clean. Disk now: $(df -h --output=avail / | tail -1 | tr -d ' ') free"
   '';
 in
 {
   programs.nh.enable = true; # also gives plain `nh os switch`, `nh search`
   environment.systemPackages = [
+    clean
     rebuild
-    flakeUpdate
+    update
+    updatePkgs
   ];
 }

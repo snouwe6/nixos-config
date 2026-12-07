@@ -50,18 +50,20 @@ jobs:
           name: poop
           authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
 
-      - name: Update inputs (scheduled runs only)
+      - name: Update inputs and hand-packaged binaries (scheduled runs only)
         if: github.event_name == 'schedule'
-        run: nix flake update
+        run: |
+          nix flake update
+          scripts/update-pkgs.sh
 
       - name: Build
         run: nix build .#nixosConfigurations.black-snow.config.system.build.toplevel --print-build-logs
 
-      - name: Commit updated flake.lock (scheduled runs, only after a good build)
+      - name: Commit the updates (scheduled runs, only after a good build)
         if: github.event_name == 'schedule'
         run: |
-          git diff --quiet flake.lock && exit 0
+          git diff --quiet flake.lock pkgs && exit 0
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "flake.lock: daily update (built and cached)" flake.lock
+          git commit -m "daily update: flake.lock and pkgs (built and cached)" flake.lock pkgs
           git push

@@ -12,7 +12,8 @@
     # Rebuild / system actions (piped through nix-output-monitor).
     "amen-boot" = "sudo -v && sudo nixos-rebuild boot --flake /etc/nixos#black-snow |& nom";
     "amen-build" = "nom build /etc/nixos#nixosConfigurations.black-snow.config.system.build.toplevel";
-    "amen-gc" = "nh clean all --keep 5"; # same rule as the weekly cleanup
+    "amen-flake-update" = "amen-update"; # old name
+    "amen-gc" = "amen-clean"; # old name
     "amen-generations" = "nixos-rebuild list-generations";
     "amen-launch" = "vicinae";
     "amen-rollback" = "sudo -v && sudo nixos-rebuild switch --rollback";
