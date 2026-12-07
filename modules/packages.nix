@@ -2,7 +2,6 @@
 {
   pkgs,
   zen-browser,
-  nixpkgs-stable,
   ytm-rs,
   ...
 }:
@@ -13,56 +12,57 @@
     binfmt = true;
   };
 
+  # Each group is kept in alphabetical order.
   environment.systemPackages = with pkgs; [
     # AI agents (latest from nixpkgs-unstable)
-    opencode
     claude-code
-    nixpkgs-stable.legacyPackages.x86_64-linux.kilocode-cli
+    (callPackage ../pkgs/kilo-cli.nix { })
+    opencode
 
-    # Launcher / browser / shell
-    vicinae
-    zen-browser.packages.x86_64-linux.default
-    ytm-rs.packages.x86_64-linux.default # YouTube Music client
+    # Apps, launcher, desktop helpers
+    brightnessctl # brightness keys in the WM configs
+    cliphist # clipboard history
+    gearlever # AppImage manager
+    ghostty
+    libva-utils # vainfo: check GPU video decode
     noctalia
     scrcpy
-    gearlever
-    brightnessctl # brightness keys in the WM configs
-    libva-utils # vainfo: check GPU video decode
-    wl-clipboard # wl-copy / wl-paste
-    cliphist # clipboard history
     sound-theme-freedesktop
-    ghostty
+    vicinae
+    wl-clipboard # wl-copy / wl-paste
+    ytm-rs.packages.x86_64-linux.default # YouTube Music client
     zapzap
+    zen-browser.packages.x86_64-linux.default
 
     # Build visibility
     nix-output-monitor
 
     # Everyday tools
-    git
-    gh
-    vim
     curl
-    wget
-    rsync
-    zstd
-    unzip
+    gh
+    git
     htop
+    rsync
     tree
+    unzip
+    vim
+    wget
+    zstd
 
-    # Cool/easy terminal
-    neovim
-    starship
-    fzf
-    zoxide
-    eza
+    # Terminal toolset
     bat
-    fd
-    ripgrep
-    jq
-    tmux
-    lazygit
-    yazi
     btop
+    eza
     fastfetch
+    fd
+    fzf
+    jq
+    lazygit
+    neovim
+    ripgrep
+    starship
+    tmux
+    yazi
+    zoxide
   ];
 }
