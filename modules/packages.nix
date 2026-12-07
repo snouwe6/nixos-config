@@ -8,6 +8,11 @@
 }:
 
 {
+  programs.appimage = {
+    enable = true;
+    binfmt = true;
+  };
+
   environment.systemPackages = with pkgs; [
     # AI agents (latest from nixpkgs-unstable)
     opencode
@@ -20,6 +25,7 @@
     ytm-rs.packages.x86_64-linux.default # YouTube Music client
     noctalia
     scrcpy
+    gearlever
     brightnessctl # brightness keys in the WM configs
     libva-utils # vainfo: check GPU video decode
     wl-clipboard # wl-copy / wl-paste
