@@ -1,0 +1,81 @@
+{
+  "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
+
+  // iNiR / Material You palette (generated from the wallpaper)
+  "logo": {
+    "source": "nixos",
+    "color": {
+      "1": "#9e99ec", // primary / accent
+      "2": "#88cff4", // blue
+      "3": "#78d4d7", // cyan
+      "4": "#d8b9fd", // magenta
+      "5": "#8ed5a8", // green
+      "6": "#d4c86c", // yellow
+      "7": "#ffb0bf", // red
+      "8": "#afadaf" // white
+    },
+    "padding": { "left": 2, "right": 2 },
+    "position": "auto"
+  },
+
+  "display": {
+    "separator": "  ",
+    "color": {
+      "keys": "#9e99ec",
+      "title": "#9e99ec",
+      "output": "#C7C5C7",
+      "separator": "#4A4967"
+    },
+    "key": {
+      "type": "both-1", // built-in Nerd Font icon + key
+      "width": 15
+    }
+  },
+
+  "modules": [
+    {
+      "type": "title",
+      "color": { "user": "#9e99ec", "at": "#4A4967", "host": "#88cff4" }
+    },
+    { "type": "separator", "string": "─", "times": 34, "outputColor": "#4A4967" },
+
+    // System
+    { "type": "os", "key": "OS" },
+    { "type": "host", "key": "Host", "format": "{name}" },
+    { "type": "kernel", "key": "Kernel" },
+    { "type": "uptime", "key": "Uptime" },
+    { "type": "packages", "key": "Packages", "format": "{nix-all} (nix)" },
+    { "type": "shell", "key": "Shell" },
+
+    // Hardware
+    { "type": "separator", "string": "─", "times": 34, "outputColor": "#4A4967" },
+    { "type": "cpu", "key": "CPU" },
+    { "type": "gpu", "key": "GPU" },
+    { "type": "memory", "key": "Memory", "percentType": 3 },
+    { "type": "swap", "key": "Swap", "percentType": 3 },
+    { "type": "disk", "key": "Disk (/)" },
+    { "type": "battery", "key": "Battery", "percentType": 3 },
+
+    // Desktop
+    { "type": "separator", "string": "─", "times": 34, "outputColor": "#4A4967" },
+    { "type": "display", "key": "Display" },
+    { "type": "wm", "key": "WM" },
+    { "type": "theme", "key": "Theme" },
+    { "type": "icons", "key": "Icons" },
+    { "type": "font", "key": "Font" },
+    { "type": "cursor", "key": "Cursor" },
+    { "type": "terminal", "key": "Terminal" },
+    { "type": "terminalfont", "key": "Term. Font" },
+    { "type": "locale", "key": "Locale" },
+    { "type": "localip", "key": "Local IP", "format": "{ipv4} ({ifname})" },
+    {
+      "type": "datetime",
+      "key": "Date",
+      "format": "{month-name} {day-in-month}, {year}  {hour-pretty}:{minute-pretty}"
+    },
+
+    // Palette
+    { "type": "separator", "string": "─", "times": 34, "outputColor": "#4A4967" },
+    { "type": "colors", "symbol": "block" }
+  ]
+}

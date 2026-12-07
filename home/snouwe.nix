@@ -19,6 +19,9 @@ in
   # Hyprland: bare Lua base for our own dots (0.57+ reads Lua only).
   xdg.configFile."hypr/hyprland.lua".source = link "hypr/hyprland.lua";
 
+  # Fastfetch: iNiR Material You themed greeting, edit here or in ~/.config/fastfetch.
+  xdg.configFile."fastfetch/config.jsonc".source = link "fastfetch/config.jsonc";
+
   # iNiR has its own Bluetooth and network panels: stop the tray applets its package pulls in (~170 MB).
   xdg.configFile."autostart/blueman.desktop".text = "[Desktop Entry]\nHidden=true\n";
   xdg.configFile."autostart/nm-applet.desktop".text = "[Desktop Entry]\nHidden=true\n";
