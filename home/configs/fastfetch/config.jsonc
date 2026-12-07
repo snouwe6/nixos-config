@@ -53,10 +53,10 @@
     { "type": "separator", "string": "─", "times": 34, "outputColor": "#4A4967" },
     { "type": "cpu", "key": "CPU" },
     { "type": "gpu", "key": "GPU" },
-    { "type": "memory", "key": "Memory", "percentType": 3 },
-    { "type": "swap", "key": "Swap", "percentType": 3 },
+    { "type": "memory", "key": "Memory", "percent": { "type": 3 } },
+    { "type": "swap", "key": "Swap", "percent": { "type": 3 } },
     { "type": "disk", "key": "Disk (/)" },
-    { "type": "battery", "key": "Battery", "percentType": 3 },
+    { "type": "battery", "key": "Battery", "percent": { "type": 3 } },
 
     // Desktop
     { "type": "separator", "string": "─", "times": 34, "outputColor": "#4A4967" },
